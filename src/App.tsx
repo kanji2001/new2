@@ -1,13 +1,32 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { CssBaseline, Box, Container } from '@mui/material';
 import { Routes, Route } from 'react-router-dom';
-import { AuthBoundary } from '@planetskool/ui-components/';
-import { useAuthBoundaryHandlers } from '@planetskool/auth';
-import { theme, BACKGROUND_GRADIENTS } from '@planetskool/theme';
+// import { AuthBoundary } from '@planetskool/ui-components/';
+// import { useAuthBoundaryHandlers } from '@planetskool/auth';
+// import { theme, BACKGROUND_GRADIENTS } from '@planetskool/theme';
 import { AppProviders } from './context';
 import { Header } from './components/Header';
 import { ModalManager } from './components/ModalManager';
+
+// Simple theme for the app
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#3b82f6',
+    },
+    secondary: {
+      main: '#64748b',
+    },
+  },
+  typography: {
+    fontFamily: 'Inter, system-ui, sans-serif',
+  },
+});
+
+const BACKGROUND_GRADIENTS = {
+  primary: 'linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%)',
+};
 import DashboardPage from './pages/DashboardPage';
 import MyTasksPage from './pages/MyTasksPage';
 import AllTasksPage from './pages/AllTasksPage';
@@ -69,13 +88,15 @@ function AppContent() {
 }
 
 function App() {
-  const { authState, handleLogin, handleRegister, handleForgotPassword } = useAuthBoundaryHandlers();
+  // Authentication code commented out
+  // const { authState, handleLogin, handleRegister, handleForgotPassword } = useAuthBoundaryHandlers();
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AuthBoundary
+        {/* AuthBoundary commented out - no authentication required */}
+        {/* <AuthBoundary
           appName="New Project"
           isAuthenticated={authState.isAuthenticated}
           isLoading={authState.isLoading}
@@ -84,11 +105,11 @@ function App() {
           onForgotPassword={handleForgotPassword}
           error={authState.error}
           backgroundGradient="linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%)"
-        >
+        > */}
           <AppProviders>
             <AppContent />
           </AppProviders>
-        </AuthBoundary>
+        {/* </AuthBoundary> */}
       </ThemeProvider>
     </QueryClientProvider>
   );

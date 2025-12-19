@@ -26,6 +26,22 @@ function ProjectsPage() {
     }
   };
 
+  // Helper function to calculate task counts from project hierarchy
+  const getTaskCounts = (project: any) => {
+    let totalTasks = 0;
+    let tasksCompleted = 0;
+    
+    project.modules?.forEach((module: any) => {
+      module.subModules?.forEach((subModule: any) => {
+        const subModuleTasks = subModule.tasks || [];
+        totalTasks += subModuleTasks.length;
+        tasksCompleted += subModuleTasks.filter((task: any) => task.status === 'done').length;
+      });
+    });
+    
+    return { totalTasks, tasksCompleted };
+  };
+
   // Note: projects state is initialized above with mock data
 
   return (
@@ -166,19 +182,32 @@ function ProjectsPage() {
             title="No projects yet"
             description="Start by creating your first project to organize your work, track progress, and collaborate with your team"
             actionLabel="Create Your First Project"
-            onAction={() => setCreateModalOpen(true)}
+            onAction={() => openModal('createProject')}
           />
         </Card>
       ) : (
         <Grid container spacing={3}>
-          {projects.map((project) => (
-            <Grid item xs={12} sm={6} md={4} key={project.id}>
-              <ProjectCard
-                {...project}
-                onClick={() => navigate(`/projects/${project.id}`)}
-              />
-            </Grid>
-          ))}
+          {projects.map((project) => {
+            const { totalTasks, tasksCompleted } = getTaskCounts(project);
+            const status = project.status === 'active' ? 'active' : 
+                          project.status === 'completed' ? 'completed' : 'on-hold';
+            return (
+              <Grid item xs={12} sm={6} md={4} key={project.id}>
+                <ProjectCard
+                  id={project.id}
+                  name={project.name}
+                  description={project.description}
+                  status={status}
+                  progress={project.progress}
+                  dueDate={project.endDate ? new Date(project.endDate).toLocaleDateString() : undefined}
+                  tasksCompleted={tasksCompleted}
+                  totalTasks={totalTasks}
+                  teamMembers={project.teamMembers?.map((m: any) => ({ name: m.name, avatar: m.avatar })) || []}
+                  onClick={() => navigate(`/projects/${project.id}`)}
+                />
+              </Grid>
+            );
+          })}
         </Grid>
       )}
 

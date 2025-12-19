@@ -1,6 +1,6 @@
 ﻿import { Box, Typography, Grid, Card, Button, Fab, alpha } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@planetskool/auth';
+// import { useAuth } from '@planetskool/auth';
 import { useProjects } from '../context/ProjectContext';
 import { useTasks } from '../context/TaskContext';
 import { useUI } from '../context/UIContext';
@@ -17,7 +17,8 @@ import { EmptyState } from '../components/common/EmptyState';
 import { CreateProjectModal } from '../components/modals/CreateProjectModal';
 
 function DashboardPage() {
-  const { authState } = useAuth();
+  // Authentication code commented out
+  // const { authState } = useAuth();
   const navigate = useNavigate();
   const { projects, createProject } = useProjects();
   const { tasks } = useTasks();
@@ -64,7 +65,7 @@ function DashboardPage() {
             backgroundClip: 'text',
           }}
         >
-          Welcome back, {authState.user?.name || 'User'}!
+          Welcome back, User!
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem' }}>
           Here's what's happening with your projects today

@@ -1,14 +1,15 @@
 import { useState, MouseEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, Tabs, Tab, alpha } from '@mui/material';
-import {
-  AppHeader,
-  ProfileMenu,
-  AppsMenu,
-  NotificationPanel,
-  type Notification,
-} from '@planetskool/ui-components/';
-import { useAuth } from '@planetskool/auth';
+import { Box, Tabs, Tab, alpha, AppBar, Toolbar, Typography, IconButton, Avatar, Menu, MenuItem } from '@mui/material';
+// Authentication imports commented out
+// import {
+//   AppHeader,
+//   ProfileMenu,
+//   AppsMenu,
+//   NotificationPanel,
+//   type Notification,
+// } from '@planetskool/ui-components/';
+// import { useAuth } from '@planetskool/auth';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import FolderIcon from '@mui/icons-material/Folder';
 import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
@@ -16,15 +17,17 @@ import TimelineIcon from '@mui/icons-material/Timeline';
 import GroupIcon from '@mui/icons-material/Group';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 export function Header() {
-  const { authState, logout } = useAuth();
+  // Authentication code commented out
+  // const { authState, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   
   // Menu anchor states
-  const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
-  const [appsAnchor, setAppsAnchor] = useState<HTMLElement | null>(null);
+  // const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
+  // const [appsAnchor, setAppsAnchor] = useState<HTMLElement | null>(null);
   const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
 
   // Navigation tabs
@@ -44,31 +47,31 @@ export function Header() {
   // Hide navigation tabs on Gantt page
   const hideNavTabs = location.pathname === '/gantt';
 
-  // Mock notifications
-  const mockNotifications: Notification[] = [];
+  // Mock notifications commented out
+  // const mockNotifications: Notification[] = [];
 
-  // User info
-  const userName = authState.user?.email || '';
-  const displayName = authState.user?.name || '';
-  const userInitial = displayName ? displayName.charAt(0).toUpperCase() : userName.charAt(0).toUpperCase();
-  const unreadCount = mockNotifications.filter(n => !n.isRead).length;
+  // User info - using mock data since auth is commented out
+  const userName = 'user@example.com';
+  const displayName = 'User';
+  const userInitial = 'U';
+  // const unreadCount = mockNotifications.filter(n => !n.isRead).length;
 
   // Menu handlers
-  const handleOpenNotifications = (event: MouseEvent<HTMLElement>) => {
-    setNotificationAnchor(event.currentTarget);
-  };
+  // const handleOpenNotifications = (event: MouseEvent<HTMLElement>) => {
+  //   setNotificationAnchor(event.currentTarget);
+  // };
 
-  const handleCloseNotifications = () => {
-    setNotificationAnchor(null);
-  };
+  // const handleCloseNotifications = () => {
+  //   setNotificationAnchor(null);
+  // };
 
-  const handleOpenApps = (event: MouseEvent<HTMLElement>) => {
-    setAppsAnchor(event.currentTarget);
-  };
+  // const handleOpenApps = (event: MouseEvent<HTMLElement>) => {
+  //   setAppsAnchor(event.currentTarget);
+  // };
 
-  const handleCloseApps = () => {
-    setAppsAnchor(null);
-  };
+  // const handleCloseApps = () => {
+  //   setAppsAnchor(null);
+  // };
 
   const handleOpenProfile = (event: MouseEvent<HTMLElement>) => {
     setProfileAnchor(event.currentTarget);
@@ -78,8 +81,9 @@ export function Header() {
     setProfileAnchor(null);
   };
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    // Logout commented out - no authentication
+    console.log('Logout clicked (authentication disabled)');
     handleCloseProfile();
   };
 
@@ -88,20 +92,31 @@ export function Header() {
     handleCloseProfile();
   };
 
-  const handleSelectApp = (appId: string) => {
-    console.log('Navigate to app:', appId);
-    handleCloseApps();
-  };
+  // const handleSelectApp = (appId: string) => {
+  //   console.log('Navigate to app:', appId);
+  //   handleCloseApps();
+  // };
 
   return (
     <>
-      <AppHeader
-        userInitial={userInitial}
-        notificationCount={unreadCount}
-        onOpenNotificationPanel={handleOpenNotifications}
-        onOpenAppsMenu={handleOpenApps}
-        onOpenProfileMenu={handleOpenProfile}
-      />
+      {/* Simple AppBar header - AppHeader from @planetskool/ui-components commented out */}
+      <AppBar position="static" elevation={0} sx={{ bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700, color: 'text.primary' }}>
+            New Project
+          </Typography>
+          <IconButton
+            size="large"
+            edge="end"
+            onClick={handleOpenProfile}
+            sx={{ ml: 2 }}
+          >
+            <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}>
+              {userInitial}
+            </Avatar>
+          </IconButton>
+        </Toolbar>
+      </AppBar>
       
       {/* Navigation Tabs */}
       {!hideNavTabs && (
@@ -143,19 +158,31 @@ export function Header() {
         </Box>
       )}
 
-      <ProfileMenu
+      {/* Simple Profile Menu - ProfileMenu from @planetskool/ui-components commented out */}
+      <Menu
         anchorEl={profileAnchor}
         open={Boolean(profileAnchor)}
         onClose={handleCloseProfile}
-        displayName={displayName}
-        userName={userName}
-        userInitial={userInitial}
-        isLogoutDisabled={authState.isLoading}
-        onViewProfile={handleViewProfile}
-        onLogout={handleLogout}
-      />
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
+        <MenuItem onClick={handleViewProfile}>
+          <AccountCircleIcon sx={{ mr: 1 }} />
+          View Profile
+        </MenuItem>
+        <MenuItem onClick={handleLogout}>
+          Logout
+        </MenuItem>
+      </Menu>
 
-      <AppsMenu
+      {/* AppsMenu and NotificationPanel commented out */}
+      {/* <AppsMenu
         anchorEl={appsAnchor}
         open={Boolean(appsAnchor)}
         onClose={handleCloseApps}
@@ -167,7 +194,7 @@ export function Header() {
         open={Boolean(notificationAnchor)}
         onClose={handleCloseNotifications}
         notifications={mockNotifications}
-      />
+      /> */}
     </>
   );
 }
