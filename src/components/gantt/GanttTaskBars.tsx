@@ -1,13 +1,16 @@
 /**
  * GanttTaskBars Component
  * Renders task bars synchronized with timeline
- * Mirrors logic from temp/src/components/GanttGrid/components/GanttBars.tsx
+ * 
+ * 🚨 CORE RULE: Bars are positioned relative to currentTime (center marker).
+ * Uses calculateBarPosition() which matches the old system's time-to-pixel formula.
  */
 
 import { useMemo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { calculateBarPosition, getCellWidthMultiplier, darkenColor } from './barCalculations';
 import { GanttBarData } from './dummyData';
+import { useGantt } from '../../context/GanttContext';
 
 const SIDEBAR_WIDTH = 280;
 const ROW_HEIGHT = 60;
@@ -28,10 +31,13 @@ export function GanttTaskBars({
   timeUnit,
   scrollTop,
 }: GanttTaskBarsProps) {
+  const { cellWidth } = useGantt();
+  
   // Calculate actual cell width with multiplier for time unit
+  // Matches old system: actualCellWidth = cellWidth * getCellWidthMultiplier(activeTimeUnit)
   const actualCellWidth = useMemo(
-    () => BASE_CELL_WIDTH * getCellWidthMultiplier(timeUnit),
-    [timeUnit]
+    () => cellWidth * getCellWidthMultiplier(timeUnit),
+    [cellWidth, timeUnit]
   );
 
   // Create mapping of task ID to visible index
@@ -57,6 +63,8 @@ export function GanttTaskBars({
       }}
     >
       {visibleTasks.map((task) => {
+        // Calculate bar position relative to currentTime (center marker)
+        // This matches the old system's formula: startOffset = ((startTime - now) / unitDuration) * actualCellWidth
         const barPos = calculateBarPosition(
           task.startDate,
           task.endDate,
@@ -76,6 +84,7 @@ export function GanttTaskBars({
         const progress = Math.max(0, Math.min(100, task.progress));
 
         // Position: Fixed relative to center marker (50%)
+        // This matches the old system: calc(50% + ${startOffset}px - ${SIDEBAR_WIDTH / 2}px)
         const barLeft = `calc(50% + ${startOffset}px - ${SIDEBAR_WIDTH / 2}px)`;
         const barTop = `${visibleIndex * ROW_HEIGHT}px`;
 
@@ -103,7 +112,7 @@ export function GanttTaskBars({
                 position: 'absolute',
                 left: barLeft,
                 top: barTop,
-                width: barWidth,
+                width: `${barWidth}px`,
                 height: ROW_HEIGHT - 8,
                 bgcolor: baseColor,
                 borderRadius: '4px',

@@ -23,6 +23,20 @@ function formatISO(date: Date): string {
 }
 
 export const GANTT_DUMMY_DATA: GanttBarData[] = [
+  // 🧪 TEST TASK - Easy to edit for testing bar positioning
+  // Start: 20 Dec 2025 12:49:00
+  // End: 21 Dec 2025 10:00:00
+  // Edit the dates below to test different time ranges:
+  {
+    id: 'test-task-1',
+    name: '🧪 Test Task (Editable)',
+    type: 'task',
+    level: 0,
+    startDate: formatISO(new Date(2025, 11, 20, 1, 13, 0)), // 20 Dec 2025 12:49:00
+    endDate: formatISO(new Date(2025, 11, 20, 1, 14, 0)),   // 21 Dec 2025 10:00:00
+    progress: 50,
+    color: '#ef4444', // Red color to make it stand out
+  },
   {
     id: 'proj-1',
     name: 'Website Redesign Project',

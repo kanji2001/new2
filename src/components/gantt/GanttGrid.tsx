@@ -1,12 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Box } from '@mui/material';
 import { TimelineGrid } from './TimelineGrid';
 import { GanttSidebar } from './GanttSidebar';
+import { GanttTaskBars } from './GanttTaskBars';
 import { useGantt } from '../../context/GanttContext';
+import { GANTT_DUMMY_DATA, GanttBarData } from './dummyData';
 
 export function GanttGrid() {
-  const { setScrollTop } = useGantt();
+  const { setScrollTop, visibleTasks, scrollTop, cellWidth } = useGantt();
   const [style, setStyle] = useState<{ top: number; bottom: number }>({ top: 0, bottom: 0 });
+  const [currentTime, setCurrentTime] = useState(new Date());
+  
+  // Update currentTime regularly (like old system - every 100ms)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+  
+  // Map visibleTasks (GanttTask[]) to GanttBarData[] for GanttTaskBars
+  const visibleBarTasks = useMemo(() => {
+    const visibleTaskIds = new Set(visibleTasks.map(t => t.id));
+    return GANTT_DUMMY_DATA.filter(task => visibleTaskIds.has(task.id));
+  }, [visibleTasks]);
+  
+  // Determine time unit from cellWidth (approximate mapping)
+  const timeUnit = useMemo(() => {
+    if (cellWidth <= 60) return 'second';
+    if (cellWidth <= 75) return 'minute';
+    if (cellWidth <= 93.75) return 'hour';
+    if (cellWidth <= 117.1875) return 'day';
+    if (cellWidth <= 146.484375) return 'week';
+    if (cellWidth <= 183.10546875) return 'month';
+    if (cellWidth <= 228.88183594) return 'year';
+    if (cellWidth <= 286.10229492) return 'decade';
+    return 'century';
+  }, [cellWidth]);
   
   const handleVerticalScroll = (newScrollTop: number) => {
     setScrollTop(newScrollTop);
@@ -85,6 +115,15 @@ export function GanttGrid() {
       <TimelineGrid
         contentHeight={contentHeight}
         onVerticalScroll={handleVerticalScroll}
+      />
+      
+      {/* Gantt task bars - positioned using timeToPx() from TimelineTimeContext */}
+      <GanttTaskBars
+        tasks={GANTT_DUMMY_DATA}
+        visibleTasks={visibleBarTasks}
+        currentTime={currentTime}
+        timeUnit={timeUnit}
+        scrollTop={scrollTop}
       />
       
       {/* Top boundary line (black). Bottom boundary removed per request. */}
