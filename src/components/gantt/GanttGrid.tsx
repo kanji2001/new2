@@ -4,14 +4,19 @@ import { TimelineGrid } from './TimelineGrid';
 import { GanttSidebar } from './GanttSidebar';
 import { GanttTaskBars } from './GanttTaskBars';
 import { useGantt } from '../../context/GanttContext';
+import { useTimelineTime } from '../../context/TimelineTimeContext';
 import { GANTT_DUMMY_DATA, GanttBarData } from './dummyData';
 
 export function GanttGrid() {
   const { setScrollTop, visibleTasks, scrollTop, cellWidth } = useGantt();
+  const { scale } = useTimelineTime(); // Get time unit from TimelineTimeContext (synced with timeline)
   const [style, setStyle] = useState<{ top: number; bottom: number }>({ top: 0, bottom: 0 });
+  
+  // 🚨 UNIFIED TIME REFERENCE: currentTime is the single source of truth
+  // Updated every 100ms for smooth visual updates
+  // This is the center marker reference point (50% of screen = currentTime)
   const [currentTime, setCurrentTime] = useState(new Date());
   
-  // Update currentTime regularly (like old system - every 100ms)
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTime(new Date());
@@ -25,18 +30,8 @@ export function GanttGrid() {
     return GANTT_DUMMY_DATA.filter(task => visibleTaskIds.has(task.id));
   }, [visibleTasks]);
   
-  // Determine time unit from cellWidth (approximate mapping)
-  const timeUnit = useMemo(() => {
-    if (cellWidth <= 60) return 'second';
-    if (cellWidth <= 75) return 'minute';
-    if (cellWidth <= 93.75) return 'hour';
-    if (cellWidth <= 117.1875) return 'day';
-    if (cellWidth <= 146.484375) return 'week';
-    if (cellWidth <= 183.10546875) return 'month';
-    if (cellWidth <= 228.88183594) return 'year';
-    if (cellWidth <= 286.10229492) return 'decade';
-    return 'century';
-  }, [cellWidth]);
+  // Use time unit from TimelineTimeContext (synced with timeline's top row)
+  const timeUnit = scale;
   
   const handleVerticalScroll = (newScrollTop: number) => {
     setScrollTop(newScrollTop);

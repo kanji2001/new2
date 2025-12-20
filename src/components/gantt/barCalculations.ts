@@ -61,13 +61,24 @@ export function getUnitDuration(timeUnit: string): number {
 /**
  * Calculate bar position and width relative to current time
  * Uses CENTER MARKER (NOW) as reference point
+ * 
+ * This matches the exact formula from temp/src:
+ * startOffset = ((startTime - currentTime.getTime()) / unitDuration) * actualCellWidth
+ * barWidth = ((endTime - startTime) / unitDuration) * actualCellWidth
+ * 
+ * @param startDate - ISO date string for task start
+ * @param endDate - ISO date string for task end
+ * @param currentTime - Current time reference (center marker)
+ * @param timeUnit - Time unit ('second', 'minute', 'hour', etc.)
+ * @param actualCellWidth - Actual cell width (baseCellWidth * multiplier)
+ * @returns BarPosition with startOffset (px from center) and barWidth (px)
  */
 export function calculateBarPosition(
   startDate: string,
   endDate: string,
   currentTime: Date,
   timeUnit: string,
-  cellWidth: number
+  actualCellWidth: number
 ): BarPosition | null {
   if (!startDate || !endDate) return null;
 
@@ -76,18 +87,22 @@ export function calculateBarPosition(
 
   if (!s || !e) return null;
 
+  // Convert all dates to millisecond timestamps for precise calculation
   const now = currentTime.getTime();
   const startTime = s.getTime();
   const endTime = e.getTime();
 
+  // Get unit duration in milliseconds
   const unitDuration = getUnitDuration(timeUnit);
 
-  // Calculate offset from center (NOW position)
-  // Negative = to the left, Positive = to the right
-  const startOffset = ((startTime - now) / unitDuration) * cellWidth;
+  // Calculate offset from center (currentTime position)
+  // Formula: ((startTime - now) / unitDuration) * actualCellWidth
+  // Negative = to the left of center, Positive = to the right of center
+  const startOffset = ((startTime - now) / unitDuration) * actualCellWidth;
 
   // Calculate bar width based on duration in selected time unit
-  const barDuration = ((endTime - startTime) / unitDuration) * cellWidth;
+  // Formula: ((endTime - startTime) / unitDuration) * actualCellWidth
+  const barDuration = ((endTime - startTime) / unitDuration) * actualCellWidth;
 
   // Use minimum 2px for visibility
   const barWidth = Math.max(barDuration, 2);

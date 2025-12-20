@@ -32,8 +32,8 @@ export const GANTT_DUMMY_DATA: GanttBarData[] = [
     name: '🧪 Test Task (Editable)',
     type: 'task',
     level: 0,
-    startDate: formatISO(new Date(2025, 11, 20, 1, 13, 0)), // 20 Dec 2025 12:49:00
-    endDate: formatISO(new Date(2025, 11, 20, 1, 14, 0)),   // 21 Dec 2025 10:00:00
+    startDate: formatISO(new Date(2025, 11, 20, 10, 42, 0)), // 20 Dec 2025 12:49:00
+    endDate: formatISO(new Date(2025, 11, 20, 10, 43, 0)),   // 21 Dec 2025 10:00:00
     progress: 50,
     color: '#ef4444', // Red color to make it stand out
   },

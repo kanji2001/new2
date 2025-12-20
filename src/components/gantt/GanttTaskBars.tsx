@@ -8,7 +8,7 @@
 
 import { useMemo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
-import { calculateBarPosition, getCellWidthMultiplier, darkenColor } from './barCalculations';
+import { calculateBarPosition, darkenColor } from './barCalculations';
 import { GanttBarData } from './dummyData';
 import { useGantt } from '../../context/GanttContext';
 
@@ -33,12 +33,12 @@ export function GanttTaskBars({
 }: GanttTaskBarsProps) {
   const { cellWidth } = useGantt();
   
-  // Calculate actual cell width with multiplier for time unit
-  // Matches old system: actualCellWidth = cellWidth * getCellWidthMultiplier(activeTimeUnit)
-  const actualCellWidth = useMemo(
-    () => cellWidth * getCellWidthMultiplier(timeUnit),
-    [cellWidth, timeUnit]
-  );
+  // 🚨 CENTER-BASED COORDINATE SYSTEM
+  // The cellWidth from GanttContext is already the actual cell width from the timeline's top row
+  // (e.g., DATE_CELL_WIDTH = 117.1875px, CELL_WIDTH = 60px, etc.)
+  // We use it directly - no additional multipliers needed
+  // This ensures bars and timeline use the same cell width for perfect alignment
+  const actualCellWidth = cellWidth;
 
   // Create mapping of task ID to visible index
   const taskIndexMap = useMemo(() => {
@@ -63,14 +63,17 @@ export function GanttTaskBars({
       }}
     >
       {visibleTasks.map((task) => {
-        // Calculate bar position relative to currentTime (center marker)
-        // This matches the old system's formula: startOffset = ((startTime - now) / unitDuration) * actualCellWidth
+        // 🚨 BAR POSITION CALCULATION: Uses center marker (currentTime) as reference
+        // Formula: startOffset = ((startTime - currentTime.getTime()) / unitDuration) * actualCellWidth
+        // - Negative startOffset = bar starts to the left of center
+        // - Positive startOffset = bar starts to the right of center
+        // - Zero startOffset = bar starts exactly at center (currentTime)
         const barPos = calculateBarPosition(
           task.startDate,
           task.endDate,
-          currentTime,
+          currentTime, // Center marker reference
           timeUnit,
-          actualCellWidth
+          actualCellWidth // Already includes multiplier
         );
 
         if (!barPos) return null;
@@ -83,8 +86,11 @@ export function GanttTaskBars({
         const overlayColor = darkenColor(baseColor, 0.18);
         const progress = Math.max(0, Math.min(100, task.progress));
 
-        // Position: Fixed relative to center marker (50%)
-        // This matches the old system: calc(50% + ${startOffset}px - ${SIDEBAR_WIDTH / 2}px)
+        // 🚨 CSS POSITIONING: Position bar relative to center marker (50% of screen)
+        // Formula: calc(50% + ${startOffset}px - ${SIDEBAR_WIDTH / 2}px)
+        // - 50% = Center of screen (where currentTime is displayed)
+        // - + startOffset = Offset from center (negative = left, positive = right)
+        // - - SIDEBAR_WIDTH / 2 = Adjust for sidebar offset
         const barLeft = `calc(50% + ${startOffset}px - ${SIDEBAR_WIDTH / 2}px)`;
         const barTop = `${visibleIndex * ROW_HEIGHT}px`;
 
